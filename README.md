@@ -1,133 +1,192 @@
 # Notabase
 
-[Notabase](https://notabase.io) 是一个面向网状思考的个人知识库。你可以把笔记互相链接，像浏览网页一样在笔记之间跳转。
+一个面向网状思考的个人知识库：把笔记互相链接，像浏览网页一样在笔记之间跳转。
 
-本仓库支持一键部署到 **Vercel**、**Netlify** 和 **Cloudflare**。部署时用环境变量预设管理员用户名和密码，首次启动会自动创建该管理员。
+本仓库基于 [churichard/notabase](https://github.com/churichard/notabase)，增加了 Vercel、Netlify、Cloudflare 一键部署，以及用环境变量预设管理员账号。
 
 ![demo](https://user-images.githubusercontent.com/4218237/135161184-88b3afa8-3f64-46c2-82e8-d0a22d285642.gif)
 
+- [功能](#功能)
+- [部署](#部署)
+- [环境变量](#环境变量)
+- [账号与登录](#账号与登录)
+- [升级与数据库](#升级与数据库)
+- [本地开发](#本地开发)
+- [测试](#测试)
+- [常见问题](#常见问题)
+- [许可证](#许可证)
+
 ## 功能
 
-- 用页面堆叠浏览笔记
 - 所见即所得编辑器，支持 Markdown
-- 链接、反向链接、标签和嵌套笔记
-- 可安装为 PWA，支持离线查看
-- 笔记同步到云端，可在任意设备访问
-- 图谱视图、全文搜索、导入和导出
+- 双向链接、反向链接、标签和嵌套笔记
+- 页面堆叠浏览、图谱视图、全文搜索
+- 导入和导出
+- 云端同步，可安装为 PWA 并离线查看
 
-## 一键部署
+技术栈：Next.js、React、Supabase（认证、Postgres、存储）、Slate、Zustand。
 
-先准备一个 [Supabase](https://supabase.com) 项目，再点下面的按钮。部署时需要填写环境变量。
+## 部署
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_KEY,SUPABASE_SERVICE_KEY,SUPABASE_DB_URL,ADMIN_USERNAME,ADMIN_PASSWORD,NEXT_PUBLIC_BASE_URL&envDefaults=%7B%22ADMIN_USERNAME%22%3A%22admin%22%7D&envDescription=%E5%A1%AB%E5%86%99%20Supabase%20%E5%AF%86%E9%92%A5%E3%80%81%E6%95%B0%E6%8D%AE%E5%BA%93%E8%BF%9E%E6%8E%A5%E4%B8%B2%EF%BC%8C%E4%BB%A5%E5%8F%8A%E7%AE%A1%E7%90%86%E5%91%98%E7%94%A8%E6%88%B7%E5%90%8D%E5%92%8C%E5%AF%86%E7%A0%81%E3%80%82&envLink=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase%23%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F)
+整个过程分三步：准备 Supabase，点部署按钮，登录。
+
+### 第 1 步：准备 Supabase
+
+在 [Supabase](https://supabase.com/dashboard) 新建一个项目，记下这四个值：
+
+| 在 Supabase 中的位置             | 对应的环境变量             |
+| -------------------------------- | -------------------------- |
+| Project URL                      | `NEXT_PUBLIC_SUPABASE_URL` |
+| API Keys 中的 `anon` key         | `NEXT_PUBLIC_SUPABASE_KEY` |
+| API Keys 中的 `service_role` key | `SUPABASE_SERVICE_KEY`     |
+| Connect 中的 Session pooler URI  | `SUPABASE_DB_URL`          |
+
+- 连接串要用 **Session pooler**。直连地址默认只支持 IPv6，多数构建环境连不上。
+- 把连接串里的密码占位符换成数据库密码。密码含 `@`、`#`、`/` 等字符时需要做 URL 编码。
+- 只给自己用时，请在 **Authentication** 设置中关闭 **Allow new users to sign up**。应用隐藏注册页并不会关闭 Supabase 的注册接口。管理员账号不受这个开关影响。
+
+### 第 2 步：部署
+
+选一个平台点按钮，按提示填写[环境变量](#环境变量)。
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_KEY,SUPABASE_SERVICE_KEY,SUPABASE_DB_URL,ADMIN_USERNAME,ADMIN_PASSWORD&envDefaults=%7B%22ADMIN_USERNAME%22%3A%22admin%22%7D&envDescription=%E5%A1%AB%E5%86%99%20Supabase%20%E5%AF%86%E9%92%A5%E3%80%81%E6%95%B0%E6%8D%AE%E5%BA%93%E8%BF%9E%E6%8E%A5%E4%B8%B2%EF%BC%8C%E4%BB%A5%E5%8F%8A%E7%AE%A1%E7%90%86%E5%91%98%E7%94%A8%E6%88%B7%E5%90%8D%E5%92%8C%E5%AF%86%E7%A0%81%E3%80%82&envLink=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase%23%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F)
 
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/NoctuG/notabase)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/NoctuG/notabase)
 
-### 1. 创建 Supabase 项目
+首次构建时，空数据库会自动建表并配置存储桶。
 
-1. 打开 [Supabase Dashboard](https://supabase.com/dashboard)，新建项目。
-2. 在 **Project Settings → API** 复制：
-   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon` `public` key → `NEXT_PUBLIC_SUPABASE_KEY`
-   - `service_role` key → `SUPABASE_SERVICE_KEY`
-3. 在 **Project Settings → Database** 复制连接字符串 → `SUPABASE_DB_URL`。优先用 Session pooler 的 URI。
-4. 在 **Authentication → Providers → Email** 中，自托管建议关闭公开注册。管理员账号由环境变量创建，不依赖邮件确认。
+#### Vercel
 
-如果数据库是空的，首次构建会自动执行 `scripts/schema.sql` 和 `scripts/storage-setup.sql`。如果表已经存在，则只应用尚未执行的迁移。
+- 只有 `main` 分支会自动部署。
+- 生产构建必须设置 `SUPABASE_DB_URL`，否则构建失败。
+- 站点地址自动识别，使用自定义域名时可以用 `NEXT_PUBLIC_BASE_URL` 覆盖。
 
-### 2. 填写环境变量
+#### Netlify
 
-| 变量                       | 必填 | 说明                                                            |
-| -------------------------- | ---- | --------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL` | 是   | Supabase 项目 URL                                               |
-| `NEXT_PUBLIC_SUPABASE_KEY` | 是   | Supabase anon public key                                        |
-| `SUPABASE_SERVICE_KEY`     | 是   | Supabase service role key，只放在服务端                         |
-| `SUPABASE_DB_URL`          | 是   | Postgres 连接字符串，用于首次建表和后续迁移                     |
-| `ADMIN_USERNAME`           | 是   | 管理员用户名。不含 `@` 时，会存成 `<username>@notabase.local`   |
-| `ADMIN_PASSWORD`           | 是   | 管理员密码，至少 6 位                                           |
-| `NEXT_PUBLIC_BASE_URL`     | 建议 | 站点公开地址，例如 `https://your-site.vercel.app`。用于登录回跳 |
+- 构建命令和 Node 版本已写在 `netlify.toml` 中。
+- 站点地址自动识别。
+- `SUPABASE_DB_URL` 建议只给 Production 环境，避免预览构建改动正式数据库。
 
-`ADMIN_USERNAME` 和 `ADMIN_PASSWORD` 必须同时设置。设置后：
+#### Cloudflare Workers
 
-- 应用会创建该管理员，并开通 Pro，避免笔记数量上限
-- 公开注册关闭，登录页改为用户名 + 密码
-- 修改密码：更新 `ADMIN_PASSWORD` 后重新部署
+应用有服务端接口，而 Cloudflare Pages 对 Next.js 只支持静态导出，所以这里部署到 Workers。
 
-Stripe、PostHog、邮件列表相关变量是可选的，自托管可以不填。
+手动连接仓库时：
 
-### Vercel
+1. 在 **Workers & Pages** 中连接本仓库。
+2. Build command 填 `npx opennextjs-cloudflare build`，Deploy command 填 `npx wrangler deploy`。
+3. 把环境变量同时加到 **Build variables** 和 **Variables and Secrets**。构建和运行各读一份。
 
-点上方 **Deploy with Vercel**，或在 Vercel 导入本仓库。构建命令是 `npm run build`。设置了 `SUPABASE_DB_URL` 时，构建前会自动准备数据库。
+部署完成后，把 `NEXT_PUBLIC_BASE_URL` 设为 `*.workers.dev` 地址或自定义域名，再部署一次。
 
-部署完成后，把 `NEXT_PUBLIC_BASE_URL` 改成实际域名，再重新部署一次。
+### 第 3 步：登录
 
-### Netlify
+打开站点的 `/login`，输入 `ADMIN_USERNAME` 和 `ADMIN_PASSWORD`。
 
-点上方 **Deploy to Netlify**，或导入本仓库。`netlify.toml` 已写好构建命令，Netlify 会自动安装 Next.js 运行时。在站点的环境变量里填入上表中的值。
+## 环境变量
 
-### Cloudflare
+| 变量                       | 必填                | 说明                                     |
+| -------------------------- | ------------------- | ---------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL` | 是                  | Supabase 项目 URL                        |
+| `NEXT_PUBLIC_SUPABASE_KEY` | 是                  | Supabase `anon` key                      |
+| `SUPABASE_SERVICE_KEY`     | 是                  | `service_role` key，仅服务端使用，勿公开 |
+| `SUPABASE_DB_URL`          | Vercel 生产环境必填 | 用于构建时建表和迁移                     |
+| `ADMIN_USERNAME`           | 使用管理员登录时    | 管理员用户名                             |
+| `ADMIN_PASSWORD`           | 使用管理员登录时    | 管理员密码，至少 6 位                    |
+| `NEXT_PUBLIC_BASE_URL`     | Cloudflare 上需要   | 站点公开地址，用于邮件和账单的回跳链接   |
 
-Cloudflare Pages 目前只能托管 Next.js 静态导出。Notabase 需要服务端接口（管理员登录、新手引导、删除账号），所以请部署到 **Cloudflare Workers**。上方按钮会走这条路径。
+其他平台不设置 `SUPABASE_DB_URL` 时会跳过数据库步骤，需要自己[手动建表](#手动建表)。
 
-也可以在控制台手动连接仓库：
+`NEXT_PUBLIC_*` 在构建时写入，修改后需要重新部署。
 
-1. 打开 **Workers & Pages**，连接本仓库
-2. Build command：`npx opennextjs-cloudflare build`
-3. Deploy command：`npx wrangler deploy`
-4. 把上表中的变量同时加到 **Build variables** 和 **Worker secrets**
-5. 首次部署后，把 `NEXT_PUBLIC_BASE_URL` 设为 `*.workers.dev` 地址或自定义域名，再部署一次
+以下变量都是可选的：
 
-本地预览 Cloudflare 构建：
+| 变量                                                  | 用途                  |
+| ----------------------------------------------------- | --------------------- |
+| `STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`          | Stripe 付费订阅       |
+| `EMAILOCTOPUS_KEY`                                    | 邮件列表              |
+| `NEXT_PUBLIC_POSTHOG_KEY`、`NEXT_PUBLIC_POSTHOG_HOST` | PostHog 统计          |
+| `POSTHOG_PROJECT_ID`、`POSTHOG_API_KEY`               | 构建时上传 source map |
+
+## 账号与登录
+
+**管理员模式**（同时设置 `ADMIN_USERNAME` 和 `ADMIN_PASSWORD`）：
+
+- 应用自动创建该账号并开通 Pro，没有笔记数量上限。
+- 登录页使用用户名和密码，注册页会跳转到登录页。
+- 用户名不含 `@` 时区分大小写，在 Supabase 中保存为 `<用户名小写>@notabase.local`。
+- 改密码：修改 `ADMIN_PASSWORD` 后重新部署。
+- 改用户名会创建一个新账号，原账号和笔记保留，但不会迁移过去。
+
+**邮箱模式**（不设置这两个变量）：使用邮箱注册和登录。请在 Supabase 的 **Authentication → URL Configuration** 中填写站点地址，否则邮件里的链接无法跳回。
+
+## 升级与数据库
+
+把你的仓库同步到最新代码并重新部署即可。设置了 `SUPABASE_DB_URL` 时，构建会自动处理数据库：
+
+- 空数据库：执行 `scripts/schema.sql` 和 `scripts/storage-setup.sql`。
+- 已有数据：更新存储配置，并应用尚未执行的 `supabase/migrations/`。
+
+升级前建议先备份数据库。
+
+### 手动建表
+
+在 Supabase SQL Editor 中依次执行 [`scripts/schema.sql`](scripts/schema.sql) 和 [`scripts/storage-setup.sql`](scripts/storage-setup.sql)。
+
+> `schema.sql` 会删除已有的表，只能在空数据库上执行。
+
+## 本地开发
+
+需要 Node.js 24 和一个 Supabase 项目。
 
 ```bash
 npm install
-npm run preview
+cp .env.local.example .env.local   # 填入你的值
+npm run dev                        # http://localhost:3000
 ```
 
-## 本地运行
+`npm run dev` 不会建表。空数据库请先[手动建表](#手动建表)，或执行一次 `npm run build`。注意 `npm run build` 会对 `SUPABASE_DB_URL` 指向的数据库做改动。
 
-1. 安装依赖：`npm install`
-2. 复制 `.env.local.example` 为 `.env.local`，填入 Supabase 和管理员变量
-3. 如果数据库还是空的，设置 `SUPABASE_DB_URL`，然后执行 `npm run build`；也可以手动在 Supabase SQL editor 中依次执行 [`scripts/schema.sql`](scripts/schema.sql) 和 [`scripts/storage-setup.sql`](scripts/storage-setup.sql)
-4. 开发模式：`npm run dev`，打开 http://localhost:3000
-5. 生产模式：`npm run build` 后执行 `npm start -- --port 3000`
-
-未设置 `ADMIN_USERNAME` 和 `ADMIN_PASSWORD` 时，应用仍使用原来的邮箱注册和登录。
+| 命令                   | 作用                                                   |
+| ---------------------- | ------------------------------------------------------ |
+| `npm run build`        | 准备数据库并做生产构建                                 |
+| `npm start`            | 运行生产构建                                           |
+| `npm run preview`      | 本地预览 Cloudflare 构建（建议用 WSL 或 Linux、macOS） |
+| `npm run typecheck`    | 类型检查                                               |
+| `npm run lint`         | 代码检查                                               |
+| `npm run format:check` | 格式检查，`npm run format` 自动修复                    |
 
 ## 测试
 
-### 单元测试
+单元测试：
 
 ```bash
 npm test
 ```
 
-### 端到端测试
+端到端测试使用 [Playwright](https://playwright.dev) 和本地 Supabase。先安装 Docker 和 [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)（v2.121 或更高），并运行 `npx playwright install chromium`。然后启动 Docker：
 
-端到端测试使用 [Playwright](https://playwright.dev)，需要本地 Supabase。
+```bash
+supabase start
+supabase status --env --output-format text --override-name API_URL=NEXT_PUBLIC_SUPABASE_URL,ANON_KEY=NEXT_PUBLIC_SUPABASE_KEY,SERVICE_ROLE_KEY=SUPABASE_SERVICE_KEY,DB_URL=SEED_DB_URL > .env.test
+NODE_ENV=test npm run dev
+```
 
-首次准备：
+另开一个终端运行 `npm run e2e` 或 `npm run e2e:ui`。如果 3000 端口没有服务，Playwright 会执行 `npm start`，这时需要先 `npm run build`。
 
-1. 安装 Docker 和 [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)（v2.121 或更高）
-2. 运行 `npx playwright install chromium`
+## 常见问题
 
-运行：
+**构建时报数据库连接错误**
+确认使用的是 Session pooler 连接串，并且密码已做 URL 编码。
 
-1. 启动 Docker
-2. 运行 `supabase start`
-3. 把本地地址和密钥写入 `.env.test`：
+**用管理员账号登录失败**
+确认两个管理员变量都已设置、密码不少于 6 位、`SUPABASE_SERVICE_KEY` 是 `service_role` key。修改变量后要重新部署。
 
-   ```bash
-   supabase status --env --output-format text --override-name API_URL=NEXT_PUBLIC_SUPABASE_URL,ANON_KEY=NEXT_PUBLIC_SUPABASE_KEY,SERVICE_ROLE_KEY=SUPABASE_SERVICE_KEY,DB_URL=SEED_DB_URL > .env.test
-   ```
-
-4. 运行 `NODE_ENV=test npm run dev`。如果 3000 端口没有服务，Playwright 会改用 `npm start`，这时需要先执行 `npm run build`
-5. 运行 `npm run e2e`，或 `npm run e2e:ui`
+**邮件里的链接指向错误的地址**
+设置 `NEXT_PUBLIC_BASE_URL` 并重新部署，同时检查 Supabase 的 URL Configuration。
 
 ## 许可证
 
-Notabase 使用 AGPL 许可证，个人使用免费。
-
-商业使用请联系原作者。
+本项目使用 [AGPL](LICENSE) 许可证，个人使用免费。商业使用请联系原作者。
