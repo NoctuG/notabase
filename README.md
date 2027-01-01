@@ -1,124 +1,133 @@
 # Notabase
 
-[![Twitter](https://img.shields.io/twitter/follow/notabase?style=social)](https://twitter.com/notabase)
+[Notabase](https://notabase.io) 是一个面向网状思考的个人知识库。你可以把笔记互相链接，像浏览网页一样在笔记之间跳转。
 
-[Notabase](https://notabase.io) is a personal knowledge base for networked thinking.
-
-It lets you connect knowledge and form ideas by linking notes together. These links allow you to traverse your notes like webpages and find connections that you never would have thought of otherwise. Think of it as a personal Wikipedia for your brain that you can edit and browse as you like. As you add more notes, it gets more powerful!
-
-It is inspired by note-taking apps such as Notion, Obsidian, Typora, and Roam Research.
+本仓库支持一键部署到 **Vercel**、**Netlify** 和 **Cloudflare**。部署时用环境变量预设管理员用户名和密码，首次启动会自动创建该管理员。
 
 ![demo](https://user-images.githubusercontent.com/4218237/135161184-88b3afa8-3f64-46c2-82e8-d0a22d285642.gif)
 
-## Features
+## 功能
 
-- 📖 Browse your notes with **page stacking** (similar to [Andy's working notes](https://notes.andymatuschak.org/About_these_notes))
-- 📝 **WYSIWYG editor** with markdown support makes it easy to read and edit notes
-- 🔗 **Linked/unlinked references** let you see other notes that reference a specific note
-- #️⃣ **Organize your notes** with links, tags, and nested notes
-- 📱 Can be installed as a **Progressive Web App (PWA)** for faster loading and offline viewing
-- ☁ Your notes are **synced to the cloud** and can be **accessed on any device**
-- 🔀 Use the **graph view** to analyze your knowledge graph
-- 🔍 **Full-text search** lets you easily find relevant notes
-- 🤝 **Import** or **export** your notes at any time
-- 🙌 **Open source** with community involvement and transparent development
-- 🚀 And much more!
+- 用页面堆叠浏览笔记
+- 所见即所得编辑器，支持 Markdown
+- 链接、反向链接、标签和嵌套笔记
+- 可安装为 PWA，支持离线查看
+- 笔记同步到云端，可在任意设备访问
+- 图谱视图、全文搜索、导入和导出
 
-## Documentation & Support
+## 一键部署
 
-If you need help getting started with Notabase, check out our [Help Center](https://notabase.io/publish/ed280468-4096-4b21-8298-4a97c4eb990e/note/59df6332-0356-4c06-83ba-a90682ab18fc/).
+先准备一个 [Supabase](https://supabase.com) 项目，再点下面的按钮。部署时需要填写环境变量。
 
-## Sponsors
-
-Special thanks to the following companies for their support:
-
-- [Fluxmail](https://fluxmail.ai?ref=notabase.io)
-- [ExploreJobs.ai](https://explorejobs.ai?ref=notabase.io)
-
-Sponsors make it possible for me to continue developing Notabase. Your support is greatly appreciated!
-
-[Become a sponsor](https://github.com/sponsors/churichard)
-
-## Self-hosting / running locally
-
-Notabase is currently focused on the hosted experience, but it is possible for you to self-host it as well. Here are some steps that you need to take to get it running locally:
-
-1. Notabase uses Supabase as the backend (for authentication, database, and storage), so you'll have to make a [Supabase](https://supabase.io) account. If you prefer to self-host Supabase, you can follow the instructions in their [docs](https://supabase.io/docs/guides/self-hosting).
-2. Copy `.env.local.example` into `.env.local` and fill in the `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_KEY`, and `SUPABASE_SERVICE_KEY` variables from your [Supabase dashboard](https://app.supabase.io). Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` to create the first user from environment variables. The other environment variables are optional.
-3. Create your database tables. Apply [full schema](https://github.com/NoctuG/notabase/blob/main/scripts/schema.sql) and [storage setup](https://github.com/NoctuG/notabase/blob/main/scripts/storage-setup.sql), or set `SUPABASE_DB_URL` and let `npm run build` apply them on an empty database.
-4. In your local environment, install the packages using `npm install`, and then build and run the project using `npm run build` and `npm start -- --port 3000`. You will be able to see Notabase running on http://localhost:3000. Alternatively, for a development environment, run `npm run dev`.
-
-When `ADMIN_USERNAME` and `ADMIN_PASSWORD` are both set, Notabase creates that admin user, gives it the Pro plan, and turns off public signup. Sign in with that username and password. To change the password, update `ADMIN_PASSWORD` and restart or redeploy.
-
-> [!IMPORTANT]
-> The hosted and self-hosted versions of Notabase share the same codebase, so by default, there is a cap on the number of notes you can create. You can circumvent this by inserting a new row in the `subscriptions` table for your user id, with `pro` in the `plan_id` column and `active` in the `subscription_status` column. Admin login does this automatically.
-
-## One-click deploy
-
-Create a Supabase project first, then deploy this repository. Each button asks for the environment variables below.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_KEY,SUPABASE_SERVICE_KEY,SUPABASE_DB_URL,ADMIN_USERNAME,ADMIN_PASSWORD,NEXT_PUBLIC_BASE_URL&envDefaults=%7B%22ADMIN_USERNAME%22%3A%22admin%22%7D&envDescription=Supabase%20keys%2C%20the%20database%20URL%2C%20and%20the%20admin%20username%20and%20password.&envLink=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase%23one-click-deploy)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_KEY,SUPABASE_SERVICE_KEY,SUPABASE_DB_URL,ADMIN_USERNAME,ADMIN_PASSWORD,NEXT_PUBLIC_BASE_URL&envDefaults=%7B%22ADMIN_USERNAME%22%3A%22admin%22%7D&envDescription=%E5%A1%AB%E5%86%99%20Supabase%20%E5%AF%86%E9%92%A5%E3%80%81%E6%95%B0%E6%8D%AE%E5%BA%93%E8%BF%9E%E6%8E%A5%E4%B8%B2%EF%BC%8C%E4%BB%A5%E5%8F%8A%E7%AE%A1%E7%90%86%E5%91%98%E7%94%A8%E6%88%B7%E5%90%8D%E5%92%8C%E5%AF%86%E7%A0%81%E3%80%82&envLink=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase%23%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F)
 
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/NoctuG/notabase)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/NoctuG/notabase)
 
-| Variable                   | Purpose                                                                          |
-| -------------------------- | -------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL                                                             |
-| `NEXT_PUBLIC_SUPABASE_KEY` | Supabase anon public key                                                         |
-| `SUPABASE_SERVICE_KEY`     | Supabase service role key                                                        |
-| `SUPABASE_DB_URL`          | Postgres connection string. The first deploy creates tables if they are missing. |
-| `ADMIN_USERNAME`           | Admin username. A name without `@` is stored as `<username>@notabase.local`.     |
-| `ADMIN_PASSWORD`           | Admin password                                                                   |
-| `NEXT_PUBLIC_BASE_URL`     | Public site URL, used for auth redirects                                         |
+### 1. 创建 Supabase 项目
+
+1. 打开 [Supabase Dashboard](https://supabase.com/dashboard)，新建项目。
+2. 在 **Project Settings → API** 复制：
+   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
+   - `anon` `public` key → `NEXT_PUBLIC_SUPABASE_KEY`
+   - `service_role` key → `SUPABASE_SERVICE_KEY`
+3. 在 **Project Settings → Database** 复制连接字符串 → `SUPABASE_DB_URL`。优先用 Session pooler 的 URI。
+4. 在 **Authentication → Providers → Email** 中，自托管建议关闭公开注册。管理员账号由环境变量创建，不依赖邮件确认。
+
+如果数据库是空的，首次构建会自动执行 `scripts/schema.sql` 和 `scripts/storage-setup.sql`。如果表已经存在，则只应用尚未执行的迁移。
+
+### 2. 填写环境变量
+
+| 变量                       | 必填 | 说明                                                            |
+| -------------------------- | ---- | --------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL` | 是   | Supabase 项目 URL                                               |
+| `NEXT_PUBLIC_SUPABASE_KEY` | 是   | Supabase anon public key                                        |
+| `SUPABASE_SERVICE_KEY`     | 是   | Supabase service role key，只放在服务端                         |
+| `SUPABASE_DB_URL`          | 是   | Postgres 连接字符串，用于首次建表和后续迁移                     |
+| `ADMIN_USERNAME`           | 是   | 管理员用户名。不含 `@` 时，会存成 `<username>@notabase.local`   |
+| `ADMIN_PASSWORD`           | 是   | 管理员密码，至少 6 位                                           |
+| `NEXT_PUBLIC_BASE_URL`     | 建议 | 站点公开地址，例如 `https://your-site.vercel.app`。用于登录回跳 |
+
+`ADMIN_USERNAME` 和 `ADMIN_PASSWORD` 必须同时设置。设置后：
+
+- 应用会创建该管理员，并开通 Pro，避免笔记数量上限
+- 公开注册关闭，登录页改为用户名 + 密码
+- 修改密码：更新 `ADMIN_PASSWORD` 后重新部署
+
+Stripe、PostHog、邮件列表相关变量是可选的，自托管可以不填。
 
 ### Vercel
 
-Use the button above, or import the GitHub repository. `vercel.json` runs `npm run build`, which sets up the database when `SUPABASE_DB_URL` is set.
+点上方 **Deploy with Vercel**，或在 Vercel 导入本仓库。构建命令是 `npm run build`。设置了 `SUPABASE_DB_URL` 时，构建前会自动准备数据库。
+
+部署完成后，把 `NEXT_PUBLIC_BASE_URL` 改成实际域名，再重新部署一次。
 
 ### Netlify
 
-Use the button above, or import the repository. `netlify.toml` sets the build command. Netlify installs the Next.js runtime automatically.
+点上方 **Deploy to Netlify**，或导入本仓库。`netlify.toml` 已写好构建命令，Netlify 会自动安装 Next.js 运行时。在站点的环境变量里填入上表中的值。
 
-### Cloudflare Pages
+### Cloudflare
 
-Cloudflare Pages can host a static Next.js export, but this app needs server routes for admin login, onboarding, and account deletion. Deploy it on Cloudflare Workers with the button above, which is the current Cloudflare path for a full Next.js app. After the first deploy, set the same environment variables as Worker secrets and build variables, then set `NEXT_PUBLIC_BASE_URL` to the `*.workers.dev` URL or your custom domain.
+Cloudflare Pages 目前只能托管 Next.js 静态导出。Notabase 需要服务端接口（管理员登录、新手引导、删除账号），所以请部署到 **Cloudflare Workers**。上方按钮会走这条路径。
 
-To deploy from the dashboard instead:
+也可以在控制台手动连接仓库：
 
-1. Open **Workers & Pages** and connect this repository.
-2. Build command: `npx opennextjs-cloudflare build`
-3. Deploy command: `npx wrangler deploy`
+1. 打开 **Workers & Pages**，连接本仓库
+2. Build command：`npx opennextjs-cloudflare build`
+3. Deploy command：`npx wrangler deploy`
+4. 把上表中的变量同时加到 **Build variables** 和 **Worker secrets**
+5. 首次部署后，把 `NEXT_PUBLIC_BASE_URL` 设为 `*.workers.dev` 地址或自定义域名，再部署一次
 
-## Testing
+本地预览 Cloudflare 构建：
 
-### Unit tests
+```bash
+npm install
+npm run preview
+```
 
-You can run unit tests by running `npm run test`.
+## 本地运行
 
-### End-to-end tests
+1. 安装依赖：`npm install`
+2. 复制 `.env.local.example` 为 `.env.local`，填入 Supabase 和管理员变量
+3. 如果数据库还是空的，设置 `SUPABASE_DB_URL`，然后执行 `npm run build`；也可以手动在 Supabase SQL editor 中依次执行 [`scripts/schema.sql`](scripts/schema.sql) 和 [`scripts/storage-setup.sql`](scripts/storage-setup.sql)
+4. 开发模式：`npm run dev`，打开 http://localhost:3000
+5. 生产模式：`npm run build` 后执行 `npm start -- --port 3000`
 
-The end-to-end tests use [Playwright](https://playwright.dev).
+未设置 `ADMIN_USERNAME` 和 `ADMIN_PASSWORD` 时，应用仍使用原来的邮箱注册和登录。
 
-First-time setup:
+## 测试
 
-1. Install Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (v2.121 or later).
-2. Run `npx playwright install chromium` to download the browser the tests use.
+### 单元测试
 
-To run tests:
+```bash
+npm test
+```
 
-1. Start Docker.
-2. Run `supabase start`. Each checkout (directory and git branch) gets its own local Supabase with its own ports, so worktrees don't share a database.
-3. Write the local URLs and keys to `.env.test`:
+### 端到端测试
+
+端到端测试使用 [Playwright](https://playwright.dev)，需要本地 Supabase。
+
+首次准备：
+
+1. 安装 Docker 和 [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)（v2.121 或更高）
+2. 运行 `npx playwright install chromium`
+
+运行：
+
+1. 启动 Docker
+2. 运行 `supabase start`
+3. 把本地地址和密钥写入 `.env.test`：
+
    ```bash
    supabase status --env --output-format text --override-name API_URL=NEXT_PUBLIC_SUPABASE_URL,ANON_KEY=NEXT_PUBLIC_SUPABASE_KEY,SERVICE_ROLE_KEY=SUPABASE_SERVICE_KEY,DB_URL=SEED_DB_URL > .env.test
    ```
-4. Run `NODE_ENV=test npm run dev`. If nothing is running on port 3000, Playwright runs `npm start` instead, which needs a production build from `npm run build`.
-5. Run `npm run e2e` to run the tests in the CLI, or `npm run e2e:ui` to open them in Playwright's UI.
 
-## License
+4. 运行 `NODE_ENV=test npm run dev`。如果 3000 端口没有服务，Playwright 会改用 `npm start`，这时需要先执行 `npm run build`
+5. 运行 `npm run e2e`，或 `npm run e2e:ui`
 
-Notabase is licensed under the AGPL license, and is free for personal use.
+## 许可证
 
-If you'd like to use Notabase for commercial use, please contact me for a commercial license.
+Notabase 使用 AGPL 许可证，个人使用免费。
+
+商业使用请联系原作者。
