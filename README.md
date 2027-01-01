@@ -44,12 +44,52 @@ Sponsors make it possible for me to continue developing Notabase. Your support i
 Notabase is currently focused on the hosted experience, but it is possible for you to self-host it as well. Here are some steps that you need to take to get it running locally:
 
 1. Notabase uses Supabase as the backend (for authentication, database, and storage), so you'll have to make a [Supabase](https://supabase.io) account. If you prefer to self-host Supabase, you can follow the instructions in their [docs](https://supabase.io/docs/guides/self-hosting).
-2. Copy `.env.local.example` into `.env.local` and fill in the `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_KEY`, and `SUPABASE_SERVICE_KEY` variables from your [Supabase dashboard](https://app.supabase.io). The other environment variables are optional.
-3. Create your database tables. Apply [full schema](https://github.com/churichard/notabase/blob/main/scripts/schema.sql) and [storage setup](https://github.com/churichard/notabase/blob/main/scripts/storage-setup.sql).
+2. Copy `.env.local.example` into `.env.local` and fill in the `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_KEY`, and `SUPABASE_SERVICE_KEY` variables from your [Supabase dashboard](https://app.supabase.io). Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` to create the first user from environment variables. The other environment variables are optional.
+3. Create your database tables. Apply [full schema](https://github.com/NoctuG/notabase/blob/main/scripts/schema.sql) and [storage setup](https://github.com/NoctuG/notabase/blob/main/scripts/storage-setup.sql), or set `SUPABASE_DB_URL` and let `npm run build` apply them on an empty database.
 4. In your local environment, install the packages using `npm install`, and then build and run the project using `npm run build` and `npm start -- --port 3000`. You will be able to see Notabase running on http://localhost:3000. Alternatively, for a development environment, run `npm run dev`.
 
+When `ADMIN_USERNAME` and `ADMIN_PASSWORD` are both set, Notabase creates that admin user, gives it the Pro plan, and turns off public signup. Sign in with that username and password. To change the password, update `ADMIN_PASSWORD` and restart or redeploy.
+
 > [!IMPORTANT]
-> The hosted and self-hosted versions of Notabase share the same codebase, so by default, there is a cap on the number of notes you can create. You can circumvent this by inserting a new row in the `subscriptions` table for your user id, with `pro` in the `plan_id` column and `active` in the `subscription_status` column.
+> The hosted and self-hosted versions of Notabase share the same codebase, so by default, there is a cap on the number of notes you can create. You can circumvent this by inserting a new row in the `subscriptions` table for your user id, with `pro` in the `plan_id` column and `active` in the `subscription_status` column. Admin login does this automatically.
+
+## One-click deploy
+
+Create a Supabase project first, then deploy this repository. Each button asks for the environment variables below.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_KEY,SUPABASE_SERVICE_KEY,SUPABASE_DB_URL,ADMIN_USERNAME,ADMIN_PASSWORD,NEXT_PUBLIC_BASE_URL&envDefaults=%7B%22ADMIN_USERNAME%22%3A%22admin%22%7D&envDescription=Supabase%20keys%2C%20the%20database%20URL%2C%20and%20the%20admin%20username%20and%20password.&envLink=https%3A%2F%2Fgithub.com%2FNoctuG%2Fnotabase%23one-click-deploy)
+
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/NoctuG/notabase)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/NoctuG/notabase)
+
+| Variable                   | Purpose                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL                                                             |
+| `NEXT_PUBLIC_SUPABASE_KEY` | Supabase anon public key                                                         |
+| `SUPABASE_SERVICE_KEY`     | Supabase service role key                                                        |
+| `SUPABASE_DB_URL`          | Postgres connection string. The first deploy creates tables if they are missing. |
+| `ADMIN_USERNAME`           | Admin username. A name without `@` is stored as `<username>@notabase.local`.     |
+| `ADMIN_PASSWORD`           | Admin password                                                                   |
+| `NEXT_PUBLIC_BASE_URL`     | Public site URL, used for auth redirects                                         |
+
+### Vercel
+
+Use the button above, or import the GitHub repository. `vercel.json` runs `npm run build`, which sets up the database when `SUPABASE_DB_URL` is set.
+
+### Netlify
+
+Use the button above, or import the repository. `netlify.toml` sets the build command. Netlify installs the Next.js runtime automatically.
+
+### Cloudflare Pages
+
+Cloudflare Pages can host a static Next.js export, but this app needs server routes for admin login, onboarding, and account deletion. Deploy it on Cloudflare Workers with the button above, which is the current Cloudflare path for a full Next.js app. After the first deploy, set the same environment variables as Worker secrets and build variables, then set `NEXT_PUBLIC_BASE_URL` to the `*.workers.dev` URL or your custom domain.
+
+To deploy from the dashboard instead:
+
+1. Open **Workers & Pages** and connect this repository.
+2. Build command: `npx opennextjs-cloudflare build`
+3. Deploy command: `npx wrangler deploy`
 
 ## Testing
 

@@ -1,10 +1,27 @@
+import { useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import AuthForm from 'components/AuthForm';
 import LogoWithText from 'components/LogoWithText';
 import LandingLayout from 'components/landing/LandingLayout';
+import PageLoading from 'components/PageLoading';
+import useAuthConfig from 'utils/useAuthConfig';
 
 export default function Signup() {
+  const router = useRouter();
+  const { adminLogin, isLoaded } = useAuthConfig();
+
+  useEffect(() => {
+    if (isLoaded && adminLogin) {
+      router.replace('/login');
+    }
+  }, [adminLogin, isLoaded, router]);
+
+  if (!isLoaded || adminLogin) {
+    return <PageLoading />;
+  }
+
   return (
     <LandingLayout showNavbar={false} showFooter={false}>
       <Head>

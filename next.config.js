@@ -6,6 +6,30 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 });
 
+const stripTrailingSlash = (value) => value.replace(/\/$/, '');
+
+const getBaseUrl = (isDev) => {
+  const explicit = process.env.NEXT_PUBLIC_BASE_URL || process.env.BASE_URL;
+  if (explicit) {
+    return stripTrailingSlash(explicit);
+  }
+  if (isDev) {
+    return 'http://localhost:3000';
+  }
+  if (process.env.URL) {
+    return stripTrailingSlash(process.env.URL);
+  }
+  if (process.env.CF_PAGES_URL) {
+    return stripTrailingSlash(process.env.CF_PAGES_URL);
+  }
+  const vercelHost =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  if (vercelHost) {
+    return `https://${stripTrailingSlash(vercelHost)}`;
+  }
+  return 'https://notabase.io';
+};
+
 const config = (phase) => {
   const isDev = phase === PHASE_DEVELOPMENT_SERVER;
 
@@ -17,6 +41,12 @@ const config = (phase) => {
     agentRules: false,
     experimental: { esmExternals: true, agentUpgrade: false },
     trailingSlash: true,
+    // Keep Stripe out of the Next bundle so Cloudflare can copy the package.
+    serverExternalPackages: ['stripe'],
+    // File tracing misses StripeEmitter.js, which the worker build imports.
+    outputFileTracingIncludes: {
+      '/api/*': ['./node_modules/stripe/esm/**/*'],
+    },
     // uuid and dnd-kit's signals library load as ES modules; listing them here
     // also makes next/jest transform them
     transpilePackages: ['uuid', '@preact/signals-core'],
@@ -25,7 +55,7 @@ const config = (phase) => {
       defaultLocale: 'en-US',
     },
     env: {
-      BASE_URL: isDev ? 'http://localhost:3000' : 'https://notabase.io',
+      BASE_URL: getBaseUrl(isDev),
     },
   });
 

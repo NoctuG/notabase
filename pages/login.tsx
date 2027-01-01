@@ -5,21 +5,23 @@ import Link from 'next/link';
 import AuthForm from 'components/AuthForm';
 import PageLoading from 'components/PageLoading';
 import { useAuth } from 'utils/useAuth';
+import useAuthConfig from 'utils/useAuthConfig';
 import LogoWithText from 'components/LogoWithText';
 import LandingLayout from 'components/landing/LandingLayout';
 
 export default function Login() {
   const { user, isLoaded } = useAuth();
+  const { adminLogin, isLoaded: isAuthConfigLoaded } = useAuthConfig();
   const [isPageLoaded, setIsPageLoaded] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
     if (isLoaded && user) {
       router.replace('/app');
-    } else if (isLoaded) {
+    } else if (isLoaded && isAuthConfigLoaded) {
       setIsPageLoaded(true);
     }
-  }, [router, user, isLoaded]);
+  }, [router, user, isLoaded, isAuthConfigLoaded]);
 
   if (!isPageLoaded) {
     return <PageLoading />;
@@ -39,17 +41,19 @@ export default function Login() {
             <p className="-mt-2 pb-6 text-center text-xl">
               Sign in to Notabase
             </p>
-            <AuthForm />
+            <AuthForm adminLogin={adminLogin} />
           </div>
-          <p className="mt-4 text-center text-sm text-gray-700">
-            Don&apos;t have an account?{' '}
-            <Link
-              href="/signup"
-              className="text-primary-600 hover:text-primary-700"
-            >
-              Sign up
-            </Link>
-          </p>
+          {adminLogin ? null : (
+            <p className="mt-4 text-center text-sm text-gray-700">
+              Don&apos;t have an account?{' '}
+              <Link
+                href="/signup"
+                className="text-primary-600 hover:text-primary-700"
+              >
+                Sign up
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </LandingLayout>

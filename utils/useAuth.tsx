@@ -59,6 +59,10 @@ type AuthContextType = {
     email: string,
     password: string
   ) => ReturnType<GoTrueClient['signUp']>;
+  setSession: (
+    accessToken: string,
+    refreshToken: string
+  ) => ReturnType<GoTrueClient['setSession']>;
   signOut: () => ReturnType<GoTrueClient['signOut']>;
 };
 
@@ -70,6 +74,12 @@ export const signIn = (email: string, password: string) =>
   supabase.auth.signInWithPassword({
     email,
     password,
+  });
+
+export const setSession = (accessToken: string, refreshToken: string) =>
+  supabase.auth.setSession({
+    access_token: accessToken,
+    refresh_token: refreshToken,
   });
 
 export const signUp = (email: string, password: string) =>
@@ -135,6 +145,7 @@ function useProvideAuth(): AuthContextType {
     user,
     signIn,
     signUp,
+    setSession,
     signOut,
   };
 }

@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Cloudflare / OpenNext
+.open-next
+.dev.vars
+.wrangler
+
 # Serwist service worker, built by `serwist build`
 public/sw.js
 public/sw.js.map
