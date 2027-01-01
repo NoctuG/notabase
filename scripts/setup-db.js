@@ -56,19 +56,10 @@ const runSqlFile = async (client, fileName) => {
   await client.query(sql);
 };
 
-const applyMigrations = () => {
+const runSupabase = (args) => {
   const result = spawnSync(
     'npx',
-    [
-      '--no-install',
-      'supabase',
-      'db',
-      'push',
-      `--remote=${dbUrl}`,
-      '--include-all',
-      '--skip-vault',
-      '--yes',
-    ],
+    ['--no-install', 'supabase', ...args, `--remote=${dbUrl}`, '--yes'],
     {
       stdio: 'inherit',
       env: { ...process.env, SUPABASE_DB_MIGRATIONS_ENABLED: 'true' },
@@ -80,6 +71,41 @@ const applyMigrations = () => {
   }
 };
 
+// schema.sql records no migration history, and older migrations fail when
+// replayed over it. A database with no history whose schema already includes
+// this migration has everything up to it.
+const BASELINE_VERSION = '20261222054848';
+
+const needsBaseline = async (client) => {
+  const { rows } = await client.query(`
+    select
+      to_regclass('supabase_migrations.schema_migrations') as history_table,
+      to_regprocedure('public.get_published_notes(uuid)') is not null
+        and not exists (
+          select 1 from pg_policies
+          where schemaname = 'public'
+            and tablename = 'notes'
+            and policyname = 'Enable select for public notes'
+        ) as at_baseline
+  `);
+  if (!rows[0].at_baseline) {
+    return false;
+  }
+  if (!rows[0].history_table) {
+    return true;
+  }
+  const history = await client.query(
+    'select 1 from supabase_migrations.schema_migrations limit 1'
+  );
+  return history.rows.length === 0;
+};
+
+const baselineVersions = () =>
+  fs
+    .readdirSync(path.join(__dirname, '..', 'supabase', 'migrations'))
+    .map((fileName) => fileName.split('_')[0])
+    .filter((version) => version <= BASELINE_VERSION);
+
 const main = async () => {
   const client = new Client({
     connectionString: dbUrl,
@@ -89,6 +115,7 @@ const main = async () => {
         : { rejectUnauthorized: false },
   });
   await client.connect();
+  let markBaseline = false;
 
   try {
     const { rows } = await client.query(
@@ -108,11 +135,21 @@ const main = async () => {
       'Existing schema found. Applying storage setup and migrations.'
     );
     await runSqlFile(client, 'storage-setup.sql');
+    markBaseline = await needsBaseline(client);
   } finally {
     await client.end();
   }
 
-  applyMigrations();
+  if (markBaseline) {
+    runSupabase([
+      'migration',
+      'repair',
+      '--status',
+      'applied',
+      ...baselineVersions(),
+    ]);
+  }
+  runSupabase(['db', 'push', '--include-all', '--skip-vault']);
 };
 
 main().catch((error) => {
