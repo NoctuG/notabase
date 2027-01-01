@@ -9,11 +9,12 @@ import { setPendingConfirmationEmail } from 'utils/pendingConfirmation';
 
 type Props = {
   signup?: boolean;
+  adminLogin?: boolean;
 };
 
 export default function AuthForm(props: Props) {
-  const { signup = false } = props;
-  const { signIn, signUp } = useAuth();
+  const { signup = false, adminLogin = false } = props;
+  const { signIn, signUp, setSession } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
@@ -28,6 +29,29 @@ export default function AuthForm(props: Props) {
       if (signup) {
         const result = await signUp(email, password);
         error = result.error;
+      } else if (adminLogin) {
+        router.prefetch('/app').catch(() => {});
+        const response = await fetch('/api/admin-login/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: email, password }),
+        });
+        const payload = (await response.json().catch(() => null)) as {
+          access_token?: string;
+          refresh_token?: string;
+          message?: string;
+        } | null;
+        if (!response.ok || !payload?.access_token || !payload.refresh_token) {
+          error = {
+            message: payload?.message ?? 'Invalid username or password',
+          };
+        } else {
+          const result = await setSession(
+            payload.access_token,
+            payload.refresh_token
+          );
+          error = result.error;
+        }
       } else {
         // Load the app's code during the request, so it opens sooner
         router.prefetch('/app').catch(() => {});
@@ -37,7 +61,7 @@ export default function AuthForm(props: Props) {
 
       if (error) {
         toast.error(error.message);
-        if (error.code === 'email_not_confirmed') {
+        if ('code' in error && error.code === 'email_not_confirmed') {
           setPendingConfirmationEmail(email);
           await router.push('/confirm');
         }
@@ -47,24 +71,26 @@ export default function AuthForm(props: Props) {
         capturePostHogEvent('Signup');
         setPendingConfirmationEmail(email);
         await router.push('/confirm');
+      } else if (adminLogin) {
+        await router.push('/app');
       }
 
       setIsLoading(false);
     },
-    [signup, email, password, signIn, signUp, router]
+    [signup, adminLogin, email, password, signIn, signUp, setSession, router]
   );
 
   return (
     <form onSubmit={onSubmit}>
       <div>
         <label htmlFor="email" className="block text-gray-700">
-          Email
+          {adminLogin && !signup ? 'Username' : 'Email'}
         </label>
         <input
-          type="email"
+          type={adminLogin && !signup ? 'text' : 'email'}
           name="email"
           id="email"
-          autoComplete="email"
+          autoComplete={adminLogin && !signup ? 'username' : 'email'}
           className="input mt-2 w-full py-2"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -84,7 +110,7 @@ export default function AuthForm(props: Props) {
           onChange={(event) => setPassword(event.target.value)}
           required
         />
-        {!signup ? (
+        {!signup && !adminLogin ? (
           <div className="mt-2">
             <Link href="/reset" className="link text-sm">
               Forgot your password?

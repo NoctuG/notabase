@@ -20,6 +20,7 @@ describe('NoteHeader', () => {
       },
       signIn: jest.fn(),
       signUp: jest.fn(),
+      setSession: jest.fn(),
       signOut: jest.fn(),
     };
     return render(

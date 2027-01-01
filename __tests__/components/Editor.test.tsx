@@ -28,6 +28,7 @@ describe('Editor', () => {
       },
       signIn: jest.fn(),
       signUp: jest.fn(),
+      setSession: jest.fn(),
       signOut: jest.fn(),
     };
     const firstNoteId = Object.keys(store.getState().notes)[0];

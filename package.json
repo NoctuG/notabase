@@ -14,8 +14,10 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && serwist build serwist.config.mjs",
+    "build": "node scripts/setup-db.js && next build && serwist build serwist.config.mjs",
     "start": "next start",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "test": "jest",
     "test:watch": "jest --watch",
     "e2e": "playwright test",
@@ -34,6 +36,7 @@
     "@dnd-kit/collision": "^0.5.4",
     "@dnd-kit/dom": "^0.5.4",
     "@dnd-kit/react": "^0.5.4",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@serwist/window": "^9.6.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tabler/icons-react": "^3.61.0",
@@ -107,7 +110,8 @@
     "serwist": "^9.6.0",
     "slate-hyperscript": "^0.138.3",
     "supabase": "3.7.0",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   },
   "lint-staged": {
     "*.{tsx,ts,jsx,js}": [
@@ -115,6 +119,31 @@
       "oxfmt"
     ],
     "!(*.{tsx,ts,jsx,js})": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "cloudflare": {
+    "bindings": {
+      "NEXT_PUBLIC_SUPABASE_URL": {
+        "description": "Supabase project URL"
+      },
+      "NEXT_PUBLIC_SUPABASE_KEY": {
+        "description": "Supabase anon public key"
+      },
+      "SUPABASE_SERVICE_KEY": {
+        "description": "Supabase service role key"
+      },
+      "SUPABASE_DB_URL": {
+        "description": "Postgres connection string used to create tables on first deploy"
+      },
+      "ADMIN_USERNAME": {
+        "description": "Admin username for this instance"
+      },
+      "ADMIN_PASSWORD": {
+        "description": "Admin password for this instance"
+      },
+      "NEXT_PUBLIC_BASE_URL": {
+        "description": "Public URL of this site after deploy"
+      }
+    }
   },
   "overrides": {
     "next": {

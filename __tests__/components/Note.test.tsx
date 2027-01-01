@@ -32,6 +32,7 @@ describe('Note', () => {
       },
       signIn: jest.fn(),
       signUp: jest.fn(),
+      setSession: jest.fn(),
       signOut: jest.fn(),
     };
     render(
